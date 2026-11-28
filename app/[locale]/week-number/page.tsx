@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import CopyButton from "@/components/CopyButton";
 import ToolLayout, { ToolPanel } from "@/components/ToolLayout";
 import { formatCalendarDate, localTodayInputValue, parseCalendarDate } from "@/lib/date-arithmetic";
-import { isoWeekOf } from "@/lib/calendar-info";
+import { formatIsoWeek, isoWeekOf } from "@/lib/calendar-info";
 
 export default function WeekNumberPage() {
   const t = useTranslations();
@@ -31,7 +31,7 @@ export default function WeekNumberPage() {
           </div>
         </div>
       </ToolPanel>
-      <ToolPanel label={t("common.result")} action={<CopyButton value={result ? `${result.weekYear}-W${String(result.week).padStart(2, "0")}` : ""} />}>
+      <ToolPanel label={t("common.result")} action={<CopyButton value={result ? formatIsoWeek(result) : ""} />}>
         <div className="min-h-24" aria-live="polite">
           {result ? <>
             <p className="text-3xl font-semibold text-emerald-600 dark:text-emerald-400">

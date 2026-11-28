@@ -1,6 +1,6 @@
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
-import { isoWeekOf, nextWeekday, weekdayOf } from "./calendar-info.ts";
+import { formatIsoWeek, isoWeekOf, nextWeekday, weekdayOf } from "./calendar-info.ts";
 
 test("ISO week crosses the calendar-year boundary", () => {
   assert.deepEqual(isoWeekOf({ year: 2021, month: 1, day: 1 }), {
@@ -24,6 +24,18 @@ test("ISO weeks start Monday and include the selected date", () => {
     monday: { year: 2026, month: 9, day: 14 },
     sunday: { year: 2026, month: 9, day: 20 },
   });
+});
+
+test("ISO week results cover both ends of the supported date input range", () => {
+  const first = isoWeekOf({ year: 1, month: 1, day: 1 });
+  assert.ok(first);
+  assert.equal(formatIsoWeek(first), "0001-W01");
+
+  const last = isoWeekOf({ year: 9999, month: 12, day: 31 });
+  assert.ok(last);
+  assert.equal(formatIsoWeek(last), "9999-W52");
+  assert.deepEqual(last.monday, { year: 9999, month: 12, day: 27 });
+  assert.deepEqual(last.sunday, { year: 10000, month: 1, day: 2 });
 });
 
 test("weekday lookup and next occurrence handle leap day and same weekday", () => {
