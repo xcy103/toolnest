@@ -13,6 +13,13 @@ test("table viewer rejects malformed quote placement from the shared parser", ()
     (error) => error instanceof ConvertError && error.key === "csvInvalidQuote");
 });
 
+test("table viewer reports source lines after blank lines and multiline fields", () => {
+  for (const header of [true, false]) {
+    assert.throws(() => parseCsvTable('a,b\r\n"one\r\ntwo",3\r\n\r\nmissing', { delimiter: ",", header }),
+      (error) => error instanceof ConvertError && error.key === "csvRagged" && error.values.line === 5);
+  }
+});
+
 test("sorts whitespace-only cells last in both directions without modifying source data", () => {
   const rows = [["spaces", "   "], ["ten", "10"], ["empty", ""], ["tab", "\t"], ["two", "2"], ["unicode", "\u00a0"]];
   const original = rows.map((row) => [...row]);

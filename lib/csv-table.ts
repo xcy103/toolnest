@@ -1,4 +1,4 @@
-import { ConvertError, parseCsv, type Delimiter } from "./csv.ts";
+import { ConvertError, parseCsvRecords, type Delimiter } from "./csv.ts";
 
 export const CSV_TABLE_LIMITS = {
   bytes: 2 * 1024 * 1024,
@@ -37,10 +37,11 @@ export function parseCsvTable(
     throw new CsvTableError("csvTooLarge", { max: CSV_TABLE_LIMITS.bytes / 1024 / 1024 });
   }
 
-  const parsed = parseCsv(text, options.delimiter);
+  const parsed = parseCsvRecords(text, options.delimiter);
   if (parsed.length === 0) return { columns: [], rows: [] };
 
-  const width = parsed[0].length;
+  const first = parsed[0].cells;
+  const width = first.length;
   if (width > CSV_TABLE_LIMITS.columns) {
     throw new CsvTableError("csvTooManyColumns", { max: CSV_TABLE_LIMITS.columns });
   }
@@ -50,21 +51,21 @@ export function parseCsvTable(
     throw new CsvTableError("csvTooManyRows", { max: CSV_TABLE_LIMITS.rows });
   }
 
-  rows.forEach((row, index) => {
-    if (row.length !== width) {
+  rows.forEach(({ cells, line }) => {
+    if (cells.length !== width) {
       throw new ConvertError("csvRagged", {
-        line: index + (options.header ? 2 : 1),
+        line,
         expected: width,
-        got: row.length,
+        got: cells.length,
       });
     }
   });
 
   const columns = options.header
-    ? parsed[0].map((name, index) => name.trim() || `Column ${index + 1}`)
-    : parsed[0].map((_, index) => `Column ${index + 1}`);
+    ? first.map((name, index) => name.trim() || `Column ${index + 1}`)
+    : first.map((_, index) => `Column ${index + 1}`);
 
-  return { columns, rows };
+  return { columns, rows: rows.map(({ cells }) => cells) };
 }
 
 export function filterCsvRows(rows: string[][], query: string): string[][] {
