@@ -44,6 +44,12 @@ test("keeps unsafe integer identifiers as strings instead of rounding them", () 
   assert.deepEqual(csvToJson('id\n" 9007199254740993 "', opts), [{ id: " 9007199254740993 " }]);
 });
 
+test("inference preserves nonzero magnitudes that underflow and still recognizes zero", () => {
+  const text = 'value\n1e-400\n-1e-400\n" 2e-999 "\n0e-400\n0.000E-900\n5e-324';
+  assert.deepEqual(csvToJson(text, opts).map(({ value }) => value),
+    ["1e-400", "-1e-400", " 2e-999 ", 0, 0, Number.MIN_VALUE]);
+});
+
 test("retains safe integer boundaries and ordinary inferred values", () => {
   assert.deepEqual(csvToJson("max,min,decimal,negative,zero,flag,nil\n9007199254740991,-9007199254740991,1.25,-2,0,true,null", opts), [{
     max: Number.MAX_SAFE_INTEGER, min: Number.MIN_SAFE_INTEGER, decimal: 1.25,

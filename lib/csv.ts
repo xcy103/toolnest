@@ -136,6 +136,8 @@ function inferValue(raw: string): CsvValue {
   // Only plain JSON-style numbers; "007" and "1,5" stay strings on purpose.
   if (/^-?(0|[1-9]\d*)(\.\d+)?([eE][+-]?\d+)?$/.test(trimmed)) {
     const n = Number(trimmed);
+    const significand = trimmed.split(/[eE]/, 1)[0];
+    if (n === 0 && /[1-9]/.test(significand)) return raw;
     // Large integer IDs must not be rounded during automatic type detection.
     if (Number.isFinite(n) && (!Number.isInteger(n) || Number.isSafeInteger(n))) return n;
   }
