@@ -33,13 +33,15 @@ export class ConvertError extends Error {
 /** A parsed CSV value: whatever type inference produced. */
 export type CsvValue = string | number | boolean | null;
 
+type CsvRecord = { cells: string[]; line: number };
+
 /**
  * Split CSV text into rows of raw string fields. Handles quoted fields,
  * doubled quotes, and CRLF / CR / LF line endings. Blank lines are dropped.
  */
-export function parseCsv(text: string, delimiter: Delimiter): string[][] {
+export function parseCsvRecords(text: string, delimiter: Delimiter): CsvRecord[] {
   if (text.startsWith("\uFEFF")) text = text.slice(1);
-  const rows: string[][] = [];
+  const rows: CsvRecord[] = [];
   let row: string[] = [];
   let field = "";
   let quoted = false;
@@ -48,6 +50,7 @@ export function parseCsv(text: string, delimiter: Delimiter): string[][] {
   // Where the currently open quote started, for a useful error message.
   let quoteStartRow = 1;
   let line = 1;
+  let recordLine = 1;
 
   const endField = () => {
     row.push(field);
@@ -57,7 +60,7 @@ export function parseCsv(text: string, delimiter: Delimiter): string[][] {
   const endRow = () => {
     endField();
     // An explicitly quoted empty field is a record; a bare blank line is not.
-    if (recordStarted) rows.push(row);
+    if (recordStarted) rows.push({ cells: row, line: recordLine });
     row = [];
     recordStarted = false;
   };
@@ -100,12 +103,12 @@ export function parseCsv(text: string, delimiter: Delimiter): string[][] {
       // Treat CRLF and a lone CR as one line ending.
       if (text[i + 1] === "\n") i++;
       endRow();
-      line++;
+      recordLine = ++line;
       continue;
     }
     if (char === "\n") {
       endRow();
-      line++;
+      recordLine = ++line;
       continue;
     }
     recordStarted = true;
@@ -117,6 +120,10 @@ export function parseCsv(text: string, delimiter: Delimiter): string[][] {
   if (recordStarted) endRow();
 
   return rows;
+}
+
+export function parseCsv(text: string, delimiter: Delimiter): string[][] {
+  return parseCsvRecords(text, delimiter).map(({ cells }) => cells);
 }
 
 /** Guess the type of a raw CSV field. Anything unrecognised stays a string. */
@@ -148,13 +155,14 @@ export function csvToJson(
   text: string,
   { delimiter, header, inferTypes }: CsvToJsonOptions,
 ): Record<string, CsvValue>[] {
-  const rows = parseCsv(text, delimiter);
+  const rows = parseCsvRecords(text, delimiter);
   if (rows.length === 0) return [];
 
-  const width = rows[0].length;
+  const first = rows[0].cells;
+  const width = first.length;
   const keys = header
-    ? rows[0].map((name, i) => name.trim() || `column${i + 1}`)
-    : rows[0].map((_, i) => `column${i + 1}`);
+    ? first.map((name, i) => name.trim() || `column${i + 1}`)
+    : first.map((_, i) => `column${i + 1}`);
   const body = header ? rows.slice(1) : rows;
   const seenKeys = new Set<string>();
   keys.forEach((key, index) => {
@@ -164,11 +172,10 @@ export function csvToJson(
     seenKeys.add(key);
   });
 
-  return body.map((cells, index) => {
+  return body.map(({ cells, line }) => {
     if (cells.length !== width) {
       throw new ConvertError("csvRagged", {
-        // Row number as the user sees it in the input.
-        line: index + (header ? 2 : 1),
+        line,
         expected: width,
         got: cells.length,
       });

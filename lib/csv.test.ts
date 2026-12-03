@@ -4,6 +4,16 @@ import { ConvertError, csvToJson, jsonToCsv, parseCsv } from "./csv.ts";
 
 const opts = { delimiter: "," as const, header: true, inferTypes: true };
 
+test("converter reports the source start line of a record with the wrong width", () => {
+  for (const ending of ["\n", "\r", "\r\n"]) {
+    const text = ["a,b", '"one', 'two",3', "", '"missing', 'column"'].join(ending);
+    for (const header of [true, false]) {
+      assert.throws(() => csvToJson(text, { ...opts, header }),
+        (error) => error instanceof ConvertError && error.key === "csvRagged" && error.values.line === 5);
+    }
+  }
+});
+
 test("rejects text after a closing quote and quotes inside unquoted fields", () => {
   for (const text of ['name\n"Ada"x', 'name\nAd"a', 'name\n"Ada" ', 'name\n""x']) {
     assert.throws(() => parseCsv(text, ","),
