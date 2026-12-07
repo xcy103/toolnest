@@ -19,9 +19,15 @@ export function linkedSize(value: string, sourceSide: number, otherSide: number)
   return validDimensions(requested, linked) ? String(linked) : "";
 }
 
+function imageDownloadName(name: string, format: ImageFormat, suffix: string): string {
+  const dot = name.lastIndexOf(".");
+  const stem = dot > 0 && dot < name.length - 1 ? name.slice(0, dot) : name;
+  const ext = format === "image/jpeg" ? "jpg" : format.split("/")[1];
+  return `${stem || "image"}-${suffix}.${ext}`;
+}
+
 export function outputFilename(name: string, format: ImageFormat, resize: boolean): string {
-  const base = name.replace(/\.[^.]+$/, "") || "image";
-  return `${base}${resize ? "-resized" : "-converted"}.${format === "image/jpeg" ? "jpg" : format.split("/")[1]}`;
+  return imageDownloadName(name, format, resize ? "resized" : "converted");
 }
 
 export function validCrop(rect: CropRect, sourceWidth: number, sourceHeight: number): boolean {
@@ -33,15 +39,11 @@ export function validCrop(rect: CropRect, sourceWidth: number, sourceHeight: num
 }
 
 export function cropFilename(name: string, format: ImageFormat): string {
-  const base = name.replace(/\.[^.]+$/, "") || "image";
-  const ext = format === "image/jpeg" ? "jpg" : format.split("/")[1];
-  return `${base}-cropped.${ext}`;
+  return imageDownloadName(name, format, "cropped");
 }
 
 export function compressedFilename(name: string, format: ImageFormat): string {
-  const base = name.replace(/\.[^.]+$/, "") || "image";
-  const ext = format === "image/jpeg" ? "jpg" : format.split("/")[1];
-  return `${base}-compressed.${ext}`;
+  return imageDownloadName(name, format, "compressed");
 }
 
 export function fitWithinWidth(width: number, height: number, maxWidth: number): { width: number; height: number } {

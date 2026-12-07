@@ -32,6 +32,14 @@ test("downloads use the actual encoder format and preserve the source basename",
   assert.equal(cropFilename("holiday.photo.png", "image/jpeg"), "holiday.photo-cropped.jpg");
 });
 
+test("a leading dot alone is not an extension in image download names", () => {
+  assert.equal(outputFilename(".cover", "image/png", false), ".cover-converted.png");
+  assert.equal(outputFilename(".封面", "image/webp", true), ".封面-resized.webp");
+  assert.equal(cropFilename(".cover.jpeg", "image/png"), ".cover-cropped.png");
+  assert.equal(compressedFilename(".cover", "image/jpeg"), ".cover-compressed.jpg");
+  assert.equal(compressedFilename("", "image/jpeg"), "image-compressed.jpg");
+});
+
 test("crop rectangles must use integer pixels and remain inside the source", () => {
   assert.ok(validCrop({ x: 10, y: 20, width: 100, height: 50 }, 200, 100));
   assert.ok(validCrop({ x: 0, y: 0, width: 200, height: 100 }, 200, 100));
