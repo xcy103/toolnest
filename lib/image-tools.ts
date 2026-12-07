@@ -11,8 +11,12 @@ export function validDimensions(width: number, height: number): boolean {
 }
 
 export function linkedSize(value: string, sourceSide: number, otherSide: number): string {
-  if (!/^\d+$/.test(value) || Number(value) < 1 || sourceSide <= 0 || otherSide <= 0) return "";
-  return String(Math.max(1, Math.round(Number(value) * otherSide / sourceSide)));
+  const requested = Number(value);
+  if (!/^\d+$/.test(value) || !validDimensions(requested, 1) || !validDimensions(sourceSide, otherSide)) {
+    return "";
+  }
+  const linked = Math.max(1, Math.round(requested * otherSide / sourceSide));
+  return validDimensions(requested, linked) ? String(linked) : "";
 }
 
 export function outputFilename(name: string, format: ImageFormat, resize: boolean): string {

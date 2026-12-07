@@ -17,6 +17,14 @@ test("aspect lock scales from the original ratio and keeps at least one pixel", 
   for (const value of ["", "0", "-1", "1.5", "1e2"]) assert.equal(linkedSize(value, 1200, 800), "");
 });
 
+test("aspect lock only suggests dimensions that fit the image budget", () => {
+  assert.equal(linkedSize("4096", 100, 100), "4096");
+  assert.equal(linkedSize("8192", 8192, 1), "1");
+  assert.equal(linkedSize("4097", 100, 100), "");
+  assert.equal(linkedSize("5000", 100, 200), "");
+  assert.equal(linkedSize("9".repeat(400), 100, 200), "");
+});
+
 test("downloads use the actual encoder format and preserve the source basename", () => {
   assert.equal(outputFilename("holiday.photo.png", "image/jpeg", false), "holiday.photo-converted.jpg");
   assert.equal(outputFilename("photo.jpg", "image/webp", true), "photo-resized.webp");
