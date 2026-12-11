@@ -39,6 +39,21 @@ test("keeps small nonzero CSS dimensions visible in both directions", () => {
   assert.equal(formatPxRemNumber(0), "0");
 });
 
+test("rejects input and conversion underflow instead of returning a false zero", () => {
+  const tiny = "0." + "0".repeat(323) + "5";
+  const smaller = "0." + "0".repeat(400) + "1";
+  assert.throws(() => convertPxRemInput(smaller, "remToPx", "16", false),
+    (error) => error instanceof PxRemError && error.key === "value");
+  assert.throws(() => parseRootSize(smaller),
+    (error) => error instanceof PxRemError && error.key === "root");
+  for (const direction of ["pxToRem", "remToPx"] as const) {
+    const root = direction === "pxToRem" ? "1000" : "0.001";
+    assert.throws(() => convertPxRemInput(`0\n${tiny}`, direction, root, true),
+      (error) => error instanceof PxRemError && error.key === "result" && error.line === 2);
+  }
+  assert.equal(convertPxRemInput("-0.000", "remToPx", "16", false).output, "0px");
+});
+
 test("converts one strict numeric value and appends the output unit", () => {
   assert.deepEqual(convertPxRemInput("16", "pxToRem", "16", false), {
     output: "1rem",

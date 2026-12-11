@@ -27,7 +27,9 @@ function parseNumber(raw: string, key: "root" | "value", line?: number): number 
   const text = raw.trim();
   if (!DECIMAL.test(text)) throw new PxRemError(key, line);
   const value = Number(text);
-  if (!Number.isFinite(value)) throw new PxRemError(key, line);
+  if (!Number.isFinite(value) || (value === 0 && /[1-9]/.test(text))) {
+    throw new PxRemError(key, line);
+  }
   return value;
 }
 
@@ -66,7 +68,8 @@ export function convertPxRemInput(
     const value = parseNumber(raw, "value", line);
     if (Math.abs(value) > PX_REM_LIMITS.value) throw new PxRemError("value", line);
     const converted = convertPxRemValue(value, direction, rootSize);
-    if (!Number.isFinite(converted) || Math.abs(converted) > PX_REM_LIMITS.result) {
+    if (!Number.isFinite(converted) || Math.abs(converted) > PX_REM_LIMITS.result ||
+        (value !== 0 && converted === 0)) {
       throw new PxRemError("result", line);
     }
     return `${formatPxRemNumber(converted)}${unit}`;
