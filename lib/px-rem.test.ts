@@ -32,6 +32,13 @@ test("formats decimals without floating-point noise or trailing zeroes", () => {
   assert.equal(formatPxRemNumber(-0), "0");
 });
 
+test("keeps small nonzero CSS dimensions visible in both directions", () => {
+  assert.equal(convertPxRemInput("0.000000000016", "pxToRem", "16", false).output, "1e-12rem");
+  assert.equal(convertPxRemInput("-0.000000000001", "remToPx", "16", false).output, "-1.6e-11px");
+  assert.equal(formatPxRemNumber(Number.MIN_VALUE), "5e-324");
+  assert.equal(formatPxRemNumber(0), "0");
+});
+
 test("converts one strict numeric value and appends the output unit", () => {
   assert.deepEqual(convertPxRemInput("16", "pxToRem", "16", false), {
     output: "1rem",

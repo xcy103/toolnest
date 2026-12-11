@@ -38,8 +38,10 @@ export function parseRootSize(raw: string): number {
 }
 
 export function formatPxRemNumber(value: number): string {
-  const rounded = Math.abs(value) < 0.00000000005 ? 0 : value;
-  return rounded.toFixed(10).replace(/\.?0+$/, "");
+  if (value !== 0 && Math.abs(value) < 0.00000000005) {
+    return String(Number(value.toPrecision(10)));
+  }
+  return value.toFixed(10).replace(/\.?0+$/, "");
 }
 
 export function convertPxRemValue(
