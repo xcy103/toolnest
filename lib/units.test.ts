@@ -48,6 +48,15 @@ test("temperature is affine, not a simple factor", () => {
   assert.equal(convert(temperature, -40, "°C", "°F"), -40);
 });
 
+test("temperature conversion avoids intermediate overflow for finite results", () => {
+  for (const sign of [-1, 1]) {
+    assert.equal(convert(temperature, sign * 1e308, "°F", "°C"), sign * 1e308 * (5 / 9));
+    assert.equal(convert(temperature, sign * 3e307, "°C", "°F"), sign * 3e307 * (9 / 5));
+    assert.equal(convert(temperature, sign * 3e307, "K", "°F"), sign * 3e307 * (9 / 5));
+  }
+  assert.equal(convert(temperature, Number.MAX_VALUE, "°C", "°F"), Infinity);
+});
+
 test("every category exposes its symbols", () => {
   for (const category of CATEGORIES) {
     const symbols = unitSymbols(category);

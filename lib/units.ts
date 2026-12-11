@@ -83,10 +83,17 @@ export const CATEGORIES: Category[] = [
   },
 ];
 
+function scaleTemperature(value: number, numerator: number, denominator: number): number {
+  const product = value * numerator;
+  return !Number.isFinite(product) && Number.isFinite(value)
+    ? value * (numerator / denominator)
+    : product / denominator;
+}
+
 const toCelsius = (v: number, u: string) =>
-  u === "°F" ? ((v - 32) * 5) / 9 : u === "K" ? v - 273.15 : v;
+  u === "°F" ? scaleTemperature(v - 32, 5, 9) : u === "K" ? v - 273.15 : v;
 const fromCelsius = (c: number, u: string) =>
-  u === "°F" ? (c * 9) / 5 + 32 : u === "K" ? c + 273.15 : c;
+  u === "°F" ? scaleTemperature(c, 9, 5) + 32 : u === "K" ? c + 273.15 : c;
 
 /** Convert `value` from unit `from` to unit `to` within a category. */
 export function convert(cat: Category, value: number, from: string, to: string): number {
