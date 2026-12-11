@@ -62,6 +62,20 @@ test("calculates metric and imperial BMI", () => {
   assert.ok(Number.isNaN(bmiMetric(70, 0)));
 });
 
+test("BMI avoids overflowing or underflowing intermediate squares and products", () => {
+  const close = (actual: number, expected: number) => {
+    assert.ok(Number.isFinite(actual) && Math.abs(actual / expected - 1) < 1e-14,
+      `${actual} should be close to ${expected}`);
+  };
+  close(bmiMetric(1e308, 1e308), 1e-304);
+  close(bmiMetric(1e-300, 1e-198), 1e100);
+  close(bmiImperial(1e308, 1e154), 703);
+  close(bmiImperial(1e308, 1e308), 7.03e-306);
+  close(bmiImperial(1e-300, 1e-200), 7.03e102);
+  assert.ok(Number.isNaN(bmiImperial(0, 70)));
+  assert.ok(Number.isNaN(bmiMetric(70, 0)));
+});
+
 test("classifies BMI at the standard adult thresholds", () => {
   assert.equal(bmiCategory(18.4), "underweight");
   assert.equal(bmiCategory(18.5), "healthy");

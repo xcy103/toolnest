@@ -34,12 +34,23 @@ export function percentageChange(from: number, to: number): number {
 export function bmiMetric(weightKg: number, heightCm: number): number {
   const heightM = heightCm / 100;
   if (weightKg <= 0 || heightM <= 0) return Number.NaN;
-  return weightKg / heightM ** 2;
+  const square = heightM ** 2;
+  if (Number.isFinite(weightKg) && Number.isFinite(heightM) &&
+      (square === 0 || !Number.isFinite(square))) {
+    return (weightKg / heightM) / heightM;
+  }
+  return weightKg / square;
 }
 
 export function bmiImperial(weightLb: number, heightIn: number): number {
   if (weightLb <= 0 || heightIn <= 0) return Number.NaN;
-  return (703 * weightLb) / heightIn ** 2;
+  const numerator = 703 * weightLb;
+  const square = heightIn ** 2;
+  if (Number.isFinite(weightLb) && Number.isFinite(heightIn) &&
+      (!Number.isFinite(numerator) || !Number.isFinite(square) || square === 0)) {
+    return ((weightLb / heightIn) / heightIn) * 703;
+  }
+  return numerator / square;
 }
 
 export function bmiCategory(bmi: number): BmiCategory | null {
