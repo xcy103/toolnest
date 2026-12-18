@@ -99,7 +99,7 @@ export function removeDuplicateLines(
   return { output: joinLines(output, ending), removed, kept: output.length };
 }
 
-function compareLines(a: string, b: string, options: SortOptions): number {
+function compareLines(a: string, b: string, options: SortOptions, collator: Intl.Collator): number {
   const left = options.trimWhitespace ? a.trim() : a;
   const right = options.trimWhitespace ? b.trim() : b;
   if (options.numeric) {
@@ -109,10 +109,7 @@ function compareLines(a: string, b: string, options: SortOptions): number {
     if (Number.isFinite(na)) return Number.isFinite(nb) ? na - nb : -1;
     if (Number.isFinite(nb)) return 1;
   }
-  return left.localeCompare(right, undefined, {
-    sensitivity: options.caseSensitive ? "variant" : "accent",
-    numeric: options.numeric,
-  });
+  return collator.compare(left, right);
 }
 
 export function sortLines(
@@ -131,6 +128,10 @@ export function sortLines(
     : splitLines(text);
 
   const direction = options.direction === "desc" ? -1 : 1;
-  const sorted = [...lines].sort((a, b) => direction * compareLines(a, b, options));
+  const collator = new Intl.Collator(undefined, {
+    sensitivity: options.caseSensitive ? "variant" : "accent",
+    numeric: options.numeric,
+  });
+  const sorted = lines.sort((a, b) => direction * compareLines(a, b, options, collator));
   return { output: joinLines(sorted, ending), count: sorted.length };
 }
