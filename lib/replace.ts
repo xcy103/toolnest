@@ -43,7 +43,8 @@ export function buildPattern(search: string, options: ReplaceOptions): RegExp {
   const body = options.wholeWord
     ? `(?<!${wordCharacter})(?:${source})(?!${wordCharacter})`
     : source;
-  const flags = (options.caseSensitive ? "g" : "gi") + (options.wholeWord ? "u" : "");
+  const unicode = !options.regex || options.wholeWord;
+  const flags = (options.caseSensitive ? "g" : "gi") + (unicode ? "u" : "");
   try {
     return new RegExp(body, flags);
   } catch (err) {

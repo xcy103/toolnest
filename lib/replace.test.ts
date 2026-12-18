@@ -22,6 +22,15 @@ test("preview offsets and count include zero-width matches after emoji", () => {
   });
 });
 
+test("literal searches fold case across supplementary Unicode characters", () => {
+  const text = "𐐀𐐨";
+  assert.deepEqual(replaceWithPreview(text, "𐐨", "x", insensitive), {
+    output: "xx", count: 2, matches: [{ index: 0, length: 2 }, { index: 2, length: 2 }],
+  });
+  assert.equal(replaceAll(text, "𐐨", "x", literal).output, "𐐀x");
+  assert.equal(replaceAll("😀", ".", "x", regex).output, "xx");
+});
+
 test("whole-word matching recognizes standalone Chinese text", () => {
   assert.deepEqual(replaceAll("你好 你好世界 (你好)", "你好", "您好", wholeWord), {
     output: "您好 你好世界 (您好)", count: 2,
