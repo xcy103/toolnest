@@ -103,9 +103,11 @@ function compareLines(a: string, b: string, options: SortOptions): number {
   const left = options.trimWhitespace ? a.trim() : a;
   const right = options.trimWhitespace ? b.trim() : b;
   if (options.numeric) {
-    const na = Number(left);
-    const nb = Number(right);
-    if (Number.isFinite(na) && Number.isFinite(nb) && na !== nb) return na - nb;
+    const na = left.trim() ? Number(left) : NaN;
+    const nb = right.trim() ? Number(right) : NaN;
+    // Mixing numeric and lexical comparisons across groups can create cycles.
+    if (Number.isFinite(na)) return Number.isFinite(nb) ? na - nb : -1;
+    if (Number.isFinite(nb)) return 1;
   }
   return left.localeCompare(right, undefined, {
     sensitivity: options.caseSensitive ? "variant" : "accent",

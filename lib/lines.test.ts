@@ -97,6 +97,15 @@ test("sortLines sorts ascending or descending", () => {
   );
 });
 
+test("mixed numeric sort groups numbers consistently and preserves equal values", () => {
+  const options = { numeric: true, trimWhitespace: true, caseSensitive: false, removeDuplicates: false };
+  const input = "1.9\n1.5x\n1.12\n1.120\n2x\n10x";
+  assert.equal(sortLines(input, { ...options, direction: "asc" }).output,
+    "1.12\n1.120\n1.9\n1.5x\n2x\n10x");
+  assert.equal(sortLines(input, { ...options, direction: "desc" }).output,
+    "10x\n2x\n1.5x\n1.9\n1.12\n1.120");
+});
+
 test("numeric sort compares numbers as numbers", () => {
   assert.equal(
     sortLines("10\n2\n1", {
