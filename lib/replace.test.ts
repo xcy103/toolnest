@@ -5,6 +5,7 @@ import {
   escapeLiteral,
   findMatches,
   replaceAll,
+  replaceWithPreview,
   ReplaceError,
   type ReplaceOptions,
 } from "./replace.ts";
@@ -13,6 +14,13 @@ const literal: ReplaceOptions = { regex: false, caseSensitive: true, wholeWord: 
 const insensitive: ReplaceOptions = { ...literal, caseSensitive: false };
 const wholeWord: ReplaceOptions = { ...literal, wholeWord: true };
 const regex: ReplaceOptions = { ...literal, regex: true };
+
+test("preview offsets and count include zero-width matches after emoji", () => {
+  assert.deepEqual(replaceWithPreview("😀ab", "(a)|(?=b)", "[$1]", regex), {
+    output: "😀[a][]b", count: 2,
+    matches: [{ index: 2, length: 1 }, { index: 3, length: 0 }],
+  });
+});
 
 test("whole-word matching recognizes standalone Chinese text", () => {
   assert.deepEqual(replaceAll("你好 你好世界 (你好)", "你好", "您好", wholeWord), {

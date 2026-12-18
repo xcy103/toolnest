@@ -5,9 +5,7 @@ import { useTranslations } from "next-intl";
 import ToolLayout, { ToolPanel } from "@/components/ToolLayout";
 import CopyButton from "@/components/CopyButton";
 import {
-  buildPattern,
-  findMatches,
-  replaceAll,
+  replaceWithPreview,
   ReplaceError,
   type Match,
   type ReplaceOptions,
@@ -48,9 +46,7 @@ export default function FindReplacePage() {
       return { output: text, count: 0, matches: [] as Match[], error: "" };
     }
     try {
-      const { output, count } = replaceAll(text, search, replacement, options);
-      const matches = findMatches(text, buildPattern(search, options));
-      return { output, count, matches, error: "" };
+      return { ...replaceWithPreview(text, search, replacement, options), error: "" };
     } catch (err) {
       const key = err instanceof ReplaceError ? err.key : "unknown";
       const values = err instanceof ReplaceError ? err.values : {};

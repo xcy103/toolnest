@@ -80,13 +80,23 @@ export function replaceAll(
   replacement: string,
   options: ReplaceOptions,
 ): ReplaceResult {
-  if (search === "") return { output: text, count: 0 };
+  const { output, count } = replaceWithPreview(text, search, replacement, options);
+  return { output, count };
+}
+
+export function replaceWithPreview(
+  text: string,
+  search: string,
+  replacement: string,
+  options: ReplaceOptions,
+): ReplaceResult & { matches: Match[] } {
+  if (search === "") return { output: text, count: 0, matches: [] };
 
   const re = buildPattern(search, options);
-  const count = findMatches(text, re).length;
+  const matches = findMatches(text, re);
   const safeReplacement = options.regex
     ? replacement
     : replacement.replaceAll("$", "$$$$");
 
-  return { output: text.replace(re, safeReplacement), count };
+  return { output: text.replace(re, safeReplacement), count: matches.length, matches };
 }
