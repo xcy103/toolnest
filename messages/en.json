@@ -1001,6 +1001,7 @@
     "identical": "The two texts are identical."
   },
   "findReplacePage": {
+    "limitedPreview": "Preview covers the first {n, number} matches. The result includes all replacements.",
     "description": "Find and replace text in bulk — literal or regular expression, case sensitive or not, whole words only — with a live preview of every match. Everything runs locally in your browser.",
     "findLabel": "Find",
     "replaceLabel": "Replace with",

@@ -31,6 +31,16 @@ test("literal searches fold case across supplementary Unicode characters", () =>
   assert.equal(replaceAll("😀", ".", "x", regex).output, "xx");
 });
 
+test("limiting preview positions preserves every replacement and the full count", () => {
+  const result = replaceWithPreview("a".repeat(10000), "a", "$1", literal, 2);
+  assert.equal(result.output, "$1".repeat(10000));
+  assert.equal(result.count, 10000);
+  assert.deepEqual(result.matches, [{ index: 0, length: 1 }, { index: 1, length: 1 }]);
+  assert.deepEqual(replaceWithPreview("ab", "(?=.)", "-", regex, 1), {
+    output: "-a-b", count: 2, matches: [{ index: 0, length: 0 }],
+  });
+});
+
 test("whole-word matching recognizes standalone Chinese text", () => {
   assert.deepEqual(replaceAll("你好 你好世界 (你好)", "你好", "您好", wholeWord), {
     output: "您好 你好世界 (您好)", count: 2,

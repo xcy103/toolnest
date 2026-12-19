@@ -1001,6 +1001,7 @@
     "identical": "两段文本完全相同。"
   },
   "findReplacePage": {
+    "limitedPreview": "仅预览前 {n, number} 处匹配，结果已包含全部替换。",
     "description": "批量查找并替换文本,支持普通文本或正则表达式、区分大小写、全词匹配,并实时高亮预览所有匹配。所有计算在浏览器本地完成。",
     "findLabel": "查找",
     "replaceLabel": "替换为",

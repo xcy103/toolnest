@@ -11,7 +11,9 @@ import {
   type ReplaceOptions,
 } from "@/lib/replace";
 
-/** Wrap every match in <mark> so the user can see what will be replaced. */
+const PREVIEW_LIMIT = 1000;
+
+/** Highlight the preview matches while keeping the rest of the source visible. */
 function highlight(text: string, matches: Match[]): ReactNode[] {
   const nodes: ReactNode[] = [];
   let last = 0;
@@ -46,7 +48,7 @@ export default function FindReplacePage() {
       return { output: text, count: 0, matches: [] as Match[], error: "" };
     }
     try {
-      return { ...replaceWithPreview(text, search, replacement, options), error: "" };
+      return { ...replaceWithPreview(text, search, replacement, options, PREVIEW_LIMIT), error: "" };
     } catch (err) {
       const key = err instanceof ReplaceError ? err.key : "unknown";
       const values = err instanceof ReplaceError ? err.values : {};
@@ -150,7 +152,9 @@ export default function FindReplacePage() {
         {search && !result.error && text && (
           <div className="mt-3">
             <p className="mb-1.5 text-sm text-muted">
-              {t("findReplacePage.preview")}
+              {result.count > PREVIEW_LIMIT
+                ? t("findReplacePage.limitedPreview", { n: PREVIEW_LIMIT })
+                : t("findReplacePage.preview")}
             </p>
             <div className="max-h-48 overflow-auto whitespace-pre-wrap break-words rounded-lg border border-border bg-background p-3 font-mono text-sm text-foreground/90">
               {highlight(text, result.matches)}
