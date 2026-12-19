@@ -99,17 +99,12 @@ export function removeDuplicateLines(
   return { output: joinLines(output, ending), removed, kept: output.length };
 }
 
-function compareLines(a: string, b: string, options: SortOptions, collator: Intl.Collator): number {
-  const left = options.trimWhitespace ? a.trim() : a;
-  const right = options.trimWhitespace ? b.trim() : b;
-  if (options.numeric) {
-    const na = left.trim() ? Number(left) : NaN;
-    const nb = right.trim() ? Number(right) : NaN;
-    // Mixing numeric and lexical comparisons across groups can create cycles.
-    if (Number.isFinite(na)) return Number.isFinite(nb) ? na - nb : -1;
-    if (Number.isFinite(nb)) return 1;
-  }
-  return collator.compare(left, right);
+function numericKey(line: string): bigint | number | null {
+  const text = line.trim();
+  if (!text) return null;
+  const value = Number(text);
+  if (!Number.isSafeInteger(value) && /^[+-]?\d+$/.test(text)) return BigInt(text);
+  return Number.isFinite(value) ? value : null;
 }
 
 export function sortLines(
@@ -132,6 +127,16 @@ export function sortLines(
     sensitivity: options.caseSensitive ? "variant" : "accent",
     numeric: options.numeric,
   });
-  const sorted = lines.sort((a, b) => direction * compareLines(a, b, options, collator));
+  const compareText = (a: string, b: string) =>
+    direction * (options.trimWhitespace ? collator.compare(a.trim(), b.trim()) : collator.compare(a, b));
+  if (!options.numeric) {
+    return { output: joinLines(lines.sort(compareText), ending), count: lines.length };
+  }
+  // Parse each key once. Relational comparisons work across numbers and bigints.
+  const sorted = lines.map(line => ({ line, key: numericKey(line) })).sort((a, b) => {
+    if (a.key === null) return b.key === null ? compareText(a.line, b.line) : direction;
+    if (b.key === null) return -direction;
+    return direction * (a.key < b.key ? -1 : a.key > b.key ? 1 : 0);
+  }).map(item => item.line);
   return { output: joinLines(sorted, ending), count: sorted.length };
 }

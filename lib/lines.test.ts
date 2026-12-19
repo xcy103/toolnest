@@ -106,6 +106,16 @@ test("mixed numeric sort groups numbers consistently and preserves equal values"
     "10x\n2x\n1.5x\n1.9\n1.12\n1.120");
 });
 
+test("numeric sorting preserves adjacent large integer IDs and signed values", () => {
+  const options = { numeric: true, trimWhitespace: true, caseSensitive: false, removeDuplicates: false };
+  const ids = ["-9007199254740993", "-9007199254740992", "0.5", "9007199254740992",
+    "9007199254740993", "9".repeat(320), "item2"];
+  const ascending = ids.join("\n");
+  const descending = ids.reverse().join("\n");
+  assert.equal(sortLines(descending, { ...options, direction: "asc" }).output, ascending);
+  assert.equal(sortLines(ascending, { ...options, direction: "desc" }).output, descending);
+});
+
 test("numeric sort compares numbers as numbers", () => {
   assert.equal(
     sortLines("10\n2\n1", {
