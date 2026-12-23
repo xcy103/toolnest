@@ -3,42 +3,7 @@
 import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import ToolLayout, { ToolPanel } from "@/components/ToolLayout";
-
-type Stats = {
-  characters: number;
-  charactersNoSpaces: number;
-  words: number;
-  lines: number;
-  paragraphs: number;
-  minutes: number;
-};
-
-/**
- * Count text stats. Word counting is script-aware: CJK (Han) characters are
- * counted individually since they aren't space-separated, while runs of letters
- * or digits count as one word each.
- */
-function computeStats(text: string): Stats {
-  const han = (text.match(/\p{Script=Han}/gu) ?? []).length;
-  const nonHanWords = (
-    text.replace(/\p{Script=Han}/gu, " ").match(/[\p{L}\p{N}]+/gu) ?? []
-  ).length;
-  const words = han + nonHanWords;
-  const trimmed = text.trim();
-
-  return {
-    characters: text.length,
-    charactersNoSpaces: text.replace(/\s/g, "").length,
-    words,
-    lines: text === "" ? 0 : text.split(/\n/).length,
-    paragraphs:
-      trimmed === ""
-        ? 0
-        : trimmed.split(/\n\s*\n/).filter((p) => p.trim() !== "").length,
-    // Average adult reading speed ≈ 200 words per minute.
-    minutes: words === 0 ? 0 : Math.max(1, Math.ceil(words / 200)),
-  };
-}
+import { computeStats } from "@/lib/word-counter";
 
 export default function WordCounterPage() {
   const t = useTranslations();
