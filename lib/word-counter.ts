@@ -24,14 +24,14 @@ function countCharacters(text: string) {
 }
 
 /**
- * Count text stats. Word counting is script-aware: CJK (Han) characters are
- * counted individually since they aren't space-separated, while runs of letters
- * or digits count as one word each.
+ * Count Han characters individually. Keep combining marks and internal
+ * apostrophes with the surrounding word in other scripts.
  */
 export function computeStats(text: string): Stats {
   const han = (text.match(/\p{Script=Han}/gu) ?? []).length;
   const nonHanWords = (
-    text.replace(/\p{Script=Han}/gu, " ").match(/[\p{L}\p{N}]+/gu) ?? []
+    text.replace(/\p{Script=Han}/gu, " ")
+      .match(/[\p{L}\p{N}][\p{L}\p{N}\p{M}]*(?:['’][\p{L}\p{N}][\p{L}\p{N}\p{M}]*)*/gu) ?? []
   ).length;
   const words = han + nonHanWords;
   const trimmed = text.trim();
