@@ -16,10 +16,13 @@ export function convert(text: string) {
     title: spaced
       .toLowerCase()
       .replace(/(^|[^\p{L}\p{N}\p{M}'’])(\p{L})/gu, (_, sep, c) => sep + c.toUpperCase()),
-    // Capitalize the first letter of each sentence.
+    // Full-width punctuation can end a sentence without a following space.
     sentence: spaced
       .toLowerCase()
-      .replace(/(^\s*|[.!?]\s+)(\p{L})/gu, (_, sep, c) => sep + c.toUpperCase()),
+      .replace(
+        /((?:^|[。！？]|[.!?]["'’”\p{Pe}]*\s)[\s"'‘’“”\p{Ps}\p{Pe}]*)(\p{L})/gu,
+        (_, prefix, letter) => prefix + letter.toUpperCase(),
+      ),
     camel: words
       .map((w, i) => (i === 0 ? w.toLowerCase() : capitalize(w)))
       .join(""),
