@@ -12,10 +12,10 @@ export function convert(text: string) {
   return {
     upper: text.toUpperCase(),
     lower: text.toLowerCase(),
-    // Capitalize the first letter of each word, leaving punctuation in place.
+    // A single quote joins a word only when a letter, digit or mark precedes it.
     title: spaced
       .toLowerCase()
-      .replace(/(^|[^\p{L}\p{N}\p{M}'’])(\p{L})/gu, (_, sep, c) => sep + c.toUpperCase()),
+      .replace(/(?<![\p{L}\p{N}\p{M}]['’]?)\p{L}/gu, c => c.toUpperCase()),
     // Full-width punctuation can end a sentence without a following space.
     sentence: spaced
       .toLowerCase()

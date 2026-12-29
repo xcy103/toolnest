@@ -2,6 +2,11 @@ import { strict as assert } from "node:assert";
 import { test } from "node:test";
 import { convert } from "./case-converter.ts";
 
+test("title case distinguishes opening quotes from internal apostrophes", () => {
+  assert.equal(convert("'hello world' and ’hello’").title, "'Hello World' And ’Hello’");
+  assert.equal(convert("don't rock’n’roll cafe\u0301's").title, "Don't Rock’n’roll Cafe\u0301's");
+});
+
 test("sentence case respects quotes, brackets and full-width sentence endings", () => {
   assert.equal(convert('  “hello!”  (next.)\n"again?" yes.').sentence,
     '  “Hello!”  (Next.)\n"Again?" Yes.');
