@@ -34,16 +34,18 @@ export function computeStats(text: string): Stats {
       .match(/[\p{L}\p{N}][\p{L}\p{N}\p{M}]*(?:['’][\p{L}\p{N}][\p{L}\p{N}\p{M}]*)*/gu) ?? []
   ).length;
   const words = han + nonHanWords;
-  const trimmed = text.trim();
+  const lines = text === "" ? [] : text.split(/\r\n|[\r\n\u2028\u2029]/u);
+  // A paragraph separator ends a paragraph even without a blank line.
+  const paragraphs = text.split(/\u2029/u).reduce((total, section) => {
+    const normalized = section.replace(/\r\n|[\r\u2028]/gu, "\n").trim();
+    return total + (normalized ? normalized.split(/\n\s*\n/).length : 0);
+  }, 0);
 
   return {
     ...countCharacters(text),
     words,
-    lines: text === "" ? 0 : text.split(/\n/).length,
-    paragraphs:
-      trimmed === ""
-        ? 0
-        : trimmed.split(/\n\s*\n/).filter((p) => p.trim() !== "").length,
+    lines: lines.length,
+    paragraphs,
     // Average adult reading speed ≈ 200 words per minute.
     minutes: words === 0 ? 0 : Math.max(1, Math.ceil(words / 200)),
   };
